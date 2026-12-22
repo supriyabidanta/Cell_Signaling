@@ -27,7 +27,9 @@ CELLxGENE download links expire, so copy fresh ones from the [dataset page](http
 
 - CellChat scores come from gene expression. They suggest which cells might signal to each other and do not show that they do.
 - The script was written step by step and is meant to be run in sections. It uses the Seurat v4 object layout (`@assays$RNA@counts`), so it needs changes for Seurat v5.
-- The last section, which matches HuBMAP marker genes, is unfinished and does not run.
+- The steps up to the CellChat plots were checked on made-up data, not on the kidney dataset. Clustering and the SingleCellSignalR section were not checked, and SingleCellSignalR gave no results in the original project.
+- Small cell groups are not filtered out (`filterCommunication`), so signals from rare cell types need care.
+- The last section only extracts the HuBMAP marker genes. They are not used further.
 
 ## Author
 

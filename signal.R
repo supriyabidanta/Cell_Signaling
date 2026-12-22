@@ -154,7 +154,7 @@ FeaturePlot(data_rds_copy, features = c(G_list$hgnc_symbol))
 dev.off()
 
 plot <- FeaturePlot(data_rds_copy, features = 'APOE')
-Hplot <- HoverLocator(plot=plot, information=FetchData(data_rds_copy, vars=data_rds_copy@meta.data$cell_type))
+Hplot <- HoverLocator(plot=plot, information=FetchData(data_rds_copy, vars='cell_type'))
 htmlwidgets::saveWidget(widget = Hplot, file = 'Signaling/Images/APOE.html', selfcontained = TRUE)
 #######################################################################
 
@@ -260,7 +260,7 @@ gc()
 signal= cell_signaling(data=data,genes=genes,cluster=cluster)
 gc()
 visualize_interactions(signal)
-intra = intra_network(data = data_chunck_10, signal = signal, genes = genes, cluster = cluster)
+intra = intra_network(data = data, signal = signal, genes = genes, cluster = cluster)
 gc()
 
 ###No results---
@@ -271,7 +271,7 @@ gc()
 cells_list <- list(rownames(kidney_ann_data))
 genes <- colnames(kidney_ann_data)
 
-cell_id_list <- list(kidney$obs["cell_type_ontology_term_id"][[1]])
+cell_id_list <- list(kidney_ann$obs[["cell_type_ontology_term_id"]])
 cell_id_list[[1]]
 data_mat <- data.frame(matrix(nrow = nrow(kidney_ann_data), ncol = ncol(kidney_ann_data)+1))
 
@@ -287,53 +287,17 @@ data_mat[1,1]
 kidney_data_new <- as(kidney_ann_data, "CsparseMatrix")
 
 ############## HubMAP Data ##########
-hubmap_gene_data_list <- character()
-
 hubmap_gene_list <- c('Foxd1','NPHS2','NPHS2','AQP2','SLC12A1','CRYAB','SERPINE2','AQP2','NPHS2','SERPINE2','VCAM1','NPHS2','EHD3','POSTN','CUBN','SLC5A12','SLC5A11','SLC22A7','CRYAB','CRYAB','CRYAB','CRYAB','CRYAB','SLC12A1','SLC12A1','SLC12A1','SLC12A1','SLC12A3','SLC12A3','SLC12A3','SLC8A1','AQP2','CA2','SLC4A1','SLC26A4','GATA3','AQP2','AQP2','AQP2','AQP2','FXYD4','CA2','SLC4A1','SLC26A7','SLC26A7','SLC4A9','SLC4A9','EMCN','SERPINE2','SERPINE2','RAMP3','MCTP1','NR2F2','MMRN1','TAGLN','MYH11','REN','DCN','DCN','TAGLN','CD163','ITGAL','NKG7','NKG7','APOE','ITGAX','IL3RA','C1QA','MSR1','CD96','GZMA','JCHAIN','MZB1','S100A9','KIT','KRT5')
 hubmap_gene_list <- unique(hubmap_gene_list)
 hubmap_cell_list <- c('CL:0000653','CL:0000653','CL:1000714','CL:1001108','CL:1001285','CL:1000718','CL:0000653','CL:1001285','CL:1000452','CL:0000653','CL:1001005','CL:1000742','CL:0002306','CL:4030009','CL:4030010 ','CL:4030011','CL:1001111','CL:4030012','CL:4030013','CL:4030014','CL:1001107','CL:1001106','CL:1001109','CL:1001108','CL:1000850','CL:1000849','CL:4030016','CL:4030017','CL:1000768','CL:4030018','CL:4030019','CL:4030020','CL:4030021','CL:1000454','CL:1001431','CL:1000714','CL:1000716','CL:1000718','CL:1001432','CL:4030015','CL:1000715','CL:1000717','CL:0002201','CL:1000715','CL:0000115','CL:1001096','CL:1001099','CL:1001033','CL:1001285','CL:1001131','CL:0002138','CL:1001318','CL:0000648','CL:1000692','CL:4030022','CL:1000691','CL:1000698','CL:0000875','CL:0000623','CL:0000814','CL:0001056','CL:0000990','CL:0001058','CL:0000576','CL:0000084','CL:0000910','CL:0000236','CL:0000786','CL:0000775','CL:0000097','CL:1000597')
 
-X_matrix <- as.matrix(kidney$var["feature_name"])
-X_matrix <- data.matrix(X_matrix)
-
-X_matrix[1]
-
-for (i in 1:length(hubmap_gene_list)){
-  for (j in 1:length(X_matrix)){
-    print(hubmap_gene_list[i])
-    print(X_matrix[j])
-    if (hubmap_gene_list[i] != X_matrix[j]) {
-      next
-    } else {
-      hubmap_gene_data_list <- c(hubmap_gene_data_list, rownames(kidney$var["feature_name"][1])[j])
-    }
-  }
-}
-
-
-length(hubmap_gene_data_list)
-
-
-## fill the new view data set with using the kidney data:
-kidney_data_new <- as.matrix(kidney_data_new)
-row.names(kidney_data_new) <- rownames(kidney$X)
-colnames(kidney_data_new) <- colnames(kidney$X)
-
-kidney_data_new <- data.frame(kidney_data_new)
-
-for (i in 1:nrow(kidney_data_new)){
-  for (j in 1:ncol(kidney_data_new)){
-    if (kidney_data_new[i,j] != 0 ){
-      ele <- kidney_data_new[i,j]
-      col_name <- colnames(kidney_data_new)[j]
-      print(col_name)
-      if ((col_name %in% hubmap_gene_data_list) == TRUE){
-        data_mat[i,j+1] = kidney_data_new[i,j]
-        print(data_mat[i,j+1])
-      }
-    }
-  }
-}
+# Expression of the HuBMAP marker genes only (cells in rows, genes in columns)
+gene_names <- as.character(kidney_ann$var[["feature_name"]])
+is_marker <- gene_names %in% hubmap_gene_list
+setdiff(hubmap_gene_list, gene_names)  # markers missing from the dataset
+kidney_markers <- kidney_data_new[, is_marker]
+colnames(kidney_markers) <- gene_names[is_marker]
+dim(kidney_markers)
 
 
 ### free up space ####
