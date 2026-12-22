@@ -1,14 +1,15 @@
-system("ls")
-system("mkdir -p Signaling/{Data,Images,Output}")
-system("pwd")
-system("./Cell_Signaling/Cell_Signaling/fetch_data.sh")
+# Run from the repository folder, after fetch_data.sh
+for (folder in c("Data", "Images", "Output")) {
+  dir.create(file.path("Signaling", folder), recursive = TRUE, showWarnings = FALSE)
+}
 
 #################### Installations ################
 install.packages("anndata")
 install.packages("Seurat")
 install.packages("BiocManager")
-install.packages("scran")
-install.packages("SingleCellExperiment")
+install.packages("devtools")
+BiocManager::install("scran")
+BiocManager::install("SingleCellExperiment")
 install.packages("Matrix")
 
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
@@ -21,7 +22,7 @@ install.packages('NMF')
 devtools::install_github("jokergoo/circlize")
 devtools::install_github("jokergoo/ComplexHeatmap")
 devtools::install_github("sqjin/CellChat")
-BiocManager::install("topGo")
+BiocManager::install("topGO")
 BiocManager::install("biomaRt")
 install.packages("tibble")
 
@@ -153,7 +154,7 @@ FeaturePlot(data_rds_copy, features = c(G_list$hgnc_symbol))
 dev.off()
 
 plot <- FeaturePlot(data_rds_copy, features = 'APOE')
-Hplot <- HoverLocator(plot=plot, infromation=FetchData(data_rds_copy, vars=data_rds_copy@meta.data$cell_type))
+Hplot <- HoverLocator(plot=plot, information=FetchData(data_rds_copy, vars=data_rds_copy@meta.data$cell_type))
 htmlwidgets::saveWidget(widget = Hplot, file = 'Signaling/Images/APOE.html', selfcontained = TRUE)
 #######################################################################
 
